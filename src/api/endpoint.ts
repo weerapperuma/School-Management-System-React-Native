@@ -1,5 +1,5 @@
 export const API = {
-    REGISTER: '/auth/register',
-    LOGIN: '/auth/login',
-    COURSES: '/courses',
+    REGISTER: '/api/auth/register',
+    LOGIN: '/api/auth/login',
+    COURSES: '/api/courses',
 };

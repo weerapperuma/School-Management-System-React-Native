@@ -7,9 +7,18 @@ interface InputProps {
   onChangeText: (text: string) => void;
   placeholder?: string;
   secureTextEntry?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  keyboardType?: 'default' | 'email-address' | 'numeric' | 'phone-pad';
 }
 
-const Input: React.FC<InputProps> = ({ value, onChangeText, placeholder, secureTextEntry }) => {
+const Input: React.FC<InputProps> = ({ 
+  value, 
+  onChangeText, 
+  placeholder, 
+  secureTextEntry,
+  autoCapitalize = 'none',
+  keyboardType = 'default'
+}) => {
   return (
     <TextInput
       style={styles.input}
@@ -17,6 +26,10 @@ const Input: React.FC<InputProps> = ({ value, onChangeText, placeholder, secureT
       onChangeText={onChangeText}
       placeholder={placeholder}
       secureTextEntry={secureTextEntry}
+      autoCapitalize={autoCapitalize}
+      keyboardType={keyboardType}
+      autoCorrect={false}
+      returnKeyType="next"
     />
   );
 };
@@ -24,10 +37,17 @@ const Input: React.FC<InputProps> = ({ value, onChangeText, placeholder, secureT
 const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
-    borderColor: Colors.primary,
-    padding: 10,
-    borderRadius: 5,
-    marginVertical: 5,
+    borderColor: '#E5E7EB',
+    padding: 15,
+    borderRadius: 12,
+    fontSize: 16,
+    backgroundColor: '#fff',
+    minHeight: 50,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
   },
 });
 

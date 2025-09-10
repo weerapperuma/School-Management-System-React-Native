@@ -3,13 +3,13 @@ import { NavigationContainer } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
 import AuthStack from './AuthStack';
-import MainTab from './MainTab';
+import RoleBasedNavigator from './RoleBasedNavigator';
 
 const AppNavigator = () => {
   const token = useSelector((state: RootState) => state.auth.token);
   return (
     <NavigationContainer>
-      {token ? <MainTab /> : <AuthStack />}
+      {token ? <RoleBasedNavigator /> : <AuthStack />}
     </NavigationContainer>
   );
 };

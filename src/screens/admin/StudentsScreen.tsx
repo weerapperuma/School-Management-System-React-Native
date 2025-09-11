@@ -19,6 +19,7 @@ import { studentService, Student, CreateStudentRequest, UpdateStudentRequest } f
 
 const StudentsScreen = () => {
   const [students, setStudents] = useState<Student[]>([]);
+  const [allStudents, setAllStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -45,6 +46,7 @@ const StudentsScreen = () => {
   };
 
   const years = generateYears();
+
 
   // Load students by birth year
   const loadStudents = async (year: number) => {
@@ -86,6 +88,9 @@ const StudentsScreen = () => {
         if (allStudentsResponse.ok) {
           const allStudents = await allStudentsResponse.json();
           console.log('✅ All students loaded:', allStudents);
+          
+          // Set all students for statistics
+          setAllStudents(allStudents);
           
           // Filter by birth year
           const filteredStudents = allStudents.filter((student: any) => student.birthYear === year);
@@ -177,6 +182,7 @@ const StudentsScreen = () => {
         console.log('📊 Students count:', allStudents.length);
         
         if (Array.isArray(allStudents)) {
+          setAllStudents(allStudents);
           setStudents(allStudents);
           Alert.alert('Success', `Loaded ${allStudents.length} students`);
         } else {
@@ -219,12 +225,14 @@ const StudentsScreen = () => {
   const onRefresh = async () => {
     setRefreshing(true);
     await loadStudents(selectedYear);
+    await loadAllStudents();
     setRefreshing(false);
   };
 
   // Load students when year changes
   useEffect(() => {
     loadStudents(selectedYear);
+    loadAllStudents();
   }, [selectedYear]);
 
 
@@ -421,6 +429,11 @@ const StudentsScreen = () => {
     });
   };
 
+  // Calculate statistics
+  const totalStudents = allStudents.length;
+  const activeStudents = allStudents.filter(student => student.status === 'ACTIVE').length;
+  const inactiveStudents = allStudents.filter(student => student.status === 'INACTIVE').length;
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -438,6 +451,31 @@ const StudentsScreen = () => {
         >
           <Ionicons name="add" size={24} color="#ffffff" />
         </TouchableOpacity>
+      </View>
+
+      {/* Statistics Cards */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statCard}>
+          <View style={styles.statIconContainer}>
+            <Ionicons name="people" size={24} color="#667eea" />
+          </View>
+          <Text style={styles.statNumber}>{totalStudents}</Text>
+          <Text style={styles.statLabel}>Total Students</Text>
+        </View>
+        <View style={styles.statCard}>
+          <View style={styles.statIconContainer}>
+            <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+          </View>
+          <Text style={styles.statNumber}>{activeStudents}</Text>
+          <Text style={styles.statLabel}>Active Students</Text>
+        </View>
+        <View style={styles.statCard}>
+          <View style={styles.statIconContainer}>
+            <Ionicons name="pause-circle" size={24} color="#EF4444" />
+          </View>
+          <Text style={styles.statNumber}>{inactiveStudents}</Text>
+          <Text style={styles.statLabel}>Inactive Students</Text>
+        </View>
       </View>
 
       {/* Year Selector */}
@@ -833,6 +871,44 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    padding: 15,
+    gap: 10,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+    padding: 15,
+    borderRadius: 12,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  statIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#f8fafc',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  statNumber: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+    textAlign: 'center',
+    fontWeight: '500',
   },
   yearSelector: {
     backgroundColor: '#ffffff',

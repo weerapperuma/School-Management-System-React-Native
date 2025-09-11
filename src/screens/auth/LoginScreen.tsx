@@ -25,58 +25,6 @@ const LoginScreen = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
-  // Test backend connection
-  const testBackendConnection = async () => {
-    try {
-      console.log('🧪 Testing backend connection...');
-      
-      // Test both URLs
-      const urls = [
-        'http://192.168.8.104:3000',
-        'http://localhost:3000'
-      ];
-      
-      let workingUrl = null;
-      
-      for (const url of urls) {
-        try {
-          console.log(`🔍 Testing ${url}/health...`);
-          const response = await fetch(`${url}/health`, {
-            method: 'GET',
-            timeout: 5000
-          });
-          
-          if (response.ok) {
-            const data = await response.text();
-            console.log(`✅ ${url} is working! Response:`, data);
-            workingUrl = url;
-            break;
-          } else {
-            console.log(`❌ ${url} returned status: ${response.status}`);
-          }
-        } catch (error: any) {
-          console.log(`❌ ${url} failed:`, error.message);
-        }
-      }
-      
-      if (workingUrl) {
-        Alert.alert(
-          'Connection Test',
-          `✅ Backend is reachable at:\n${workingUrl}\n\nCurrent app is using:\n${client.defaults.baseURL}`,
-          [{ text: 'OK' }]
-        );
-      } else {
-        Alert.alert(
-          'Connection Test Failed',
-          '❌ Cannot connect to backend on any URL.\n\nPlease check:\n1. Express server is running\n2. Server is on port 3000\n3. CORS is configured\n4. Network connection',
-          [{ text: 'OK' }]
-        );
-      }
-    } catch (error: any) {
-      console.error('Connection test error:', error);
-      Alert.alert('Test Error', error.message || 'Failed to test connection');
-    }
-  };
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -133,17 +81,7 @@ const LoginScreen = () => {
         errorMessage = error.response.data.message;
       }
       
-      Alert.alert(
-        'Login Failed', 
-        errorMessage,
-        [
-          { text: 'OK' },
-          { 
-            text: 'Test Connection', 
-            onPress: () => testBackendConnection()
-          }
-        ]
-      );
+      Alert.alert('Login Failed', errorMessage);
     } finally {
       setLoading(false);
     }
@@ -204,15 +142,6 @@ const LoginScreen = () => {
               />
             </View>
 
-            {/* Test Connection Button */}
-            <View style={styles.testButtonContainer}>
-              <TouchableOpacity 
-                style={styles.testButton}
-                onPress={testBackendConnection}
-              >
-                <Text style={styles.testButtonText}>Test Backend Connection</Text>
-              </TouchableOpacity>
-            </View>
           </View>
 
           {/* Footer */}
@@ -304,23 +233,6 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     marginTop: 10,
-  },
-  testButtonContainer: {
-    marginTop: 15,
-    alignItems: 'center',
-  },
-  testButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: 'rgba(102, 126, 234, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(102, 126, 234, 0.3)',
-  },
-  testButtonText: {
-    fontSize: 14,
-    color: '#667eea',
-    fontWeight: '500',
   },
   footer: {
     alignItems: 'center',

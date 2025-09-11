@@ -7,7 +7,7 @@ import { logout } from '../redux/slices/authSlice';
 import HomeScreen from '../screens/home/HomeScreen';
 import TeachersScreen from '../screens/admin/TeachersScreen';
 import StudentsScreen from '../screens/admin/StudentsScreen';
-import CoursesScreen from '../screens/courses/CoursesScreen';
+import CoursesScreen from '../screens/admin/CoursesScreen';
 import SettingsScreen from '../screens/admin/SettingsScreen';
 
 const Tab = createBottomTabNavigator();

@@ -11,10 +11,11 @@ const HomeScreen = () => {
   const user = useSelector((state: RootState) => state.auth.user);
   const navigation = useNavigation();
   const [totalStudents, setTotalStudents] = useState(0);
+  const [totalTeachers, setTotalTeachers] = useState(0);
   const [adminName, setAdminName] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Fetch actual student count and admin name
+  // Fetch actual student count, teachers count, and admin name
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -22,6 +23,12 @@ const HomeScreen = () => {
         const studentsResponse = await client.get('/api/students');
         if (studentsResponse.data && Array.isArray(studentsResponse.data)) {
           setTotalStudents(studentsResponse.data.length);
+        }
+
+        // Fetch total teachers count
+        const teachersResponse = await client.get('/api/teachers');
+        if (teachersResponse.data && Array.isArray(teachersResponse.data)) {
+          setTotalTeachers(teachersResponse.data.length);
         }
 
         // Fetch admin name if user is admin
@@ -41,6 +48,7 @@ const HomeScreen = () => {
         console.error('Error fetching dashboard data:', error);
         // Fallback to default values
         setTotalStudents(0);
+        setTotalTeachers(0);
         setAdminName('');
       } finally {
         setLoading(false);
@@ -125,10 +133,10 @@ const HomeScreen = () => {
         </View>
         <View style={styles.statCard}>
           <Text style={[styles.statNumber, { color: getRoleColor() }]}>
-            {user?.role === 'ADMIN' ? '24' : user?.role === 'TEACHER' ? '6' : '3.8'}
+            {loading ? '...' : (user?.role === 'ADMIN' ? totalTeachers : user?.role === 'TEACHER' ? '6' : '3.8')}
           </Text>
           <Text style={styles.statLabel}>
-            {user?.role === 'ADMIN' ? 'Teachers' : user?.role === 'TEACHER' ? 'Courses' : 'GPA'}
+            {user?.role === 'ADMIN' ? 'Total Teachers' : user?.role === 'TEACHER' ? 'Courses' : 'GPA'}
           </Text>
         </View>
       </View>

@@ -1,7 +1,7 @@
 import client from '../api/client';
 
 export interface Student {
-  id: number;
+  studentId: number;
   fullName: string;
   email: string;
   status: 'ACTIVE' | 'INACTIVE';
@@ -31,19 +31,19 @@ export interface UpdateStudentRequest {
 export const studentService = {
   // Get students by birth year
   getStudentsByBirthYear: async (birthYear: number): Promise<Student[]> => {
-    const response = await client.get(`/api/students/birthyear/${birthYear}`);
+    const response = await client.get(`/api/students/birthYear/${birthYear}`);
     return response.data;
   },
 
   // Get students by grade
   getStudentsByGrade: async (grade: string): Promise<Student[]> => {
-    const response = await client.get(`/api/students/grade/${grade}`);
+    const response = await client.get(`/api/students/gradeLevel/${grade}`);
     return response.data;
   },
 
   // Get student by ID
-  getStudentById: async (id: number): Promise<Student> => {
-    const response = await client.get(`/api/students/${id}`);
+  getStudentById: async (studentId: number): Promise<Student> => {
+      const response = await client.get(`/api/students/${studentId}`);
     return response.data;
   },
 
@@ -54,25 +54,25 @@ export const studentService = {
   },
 
   // Update student
-  updateStudent: async (id: number, studentData: UpdateStudentRequest): Promise<Student> => {
-    console.log('Updating student:', id, 'with data:', studentData);
-    const response = await client.put(`/api/students/${id}`, studentData);
+  updateStudent: async (studentId: number, studentData: UpdateStudentRequest): Promise<Student> => {
+    console.log('Updating student:', studentId, 'with data:', studentData);
+    const response = await client.put(`/api/students/${studentId}`, studentData);
     console.log('Update response:', response.data);
     return response.data;
   },
 
   // Activate student
-  activateStudent: async (id: number): Promise<Student> => {
-    console.log('Activating student:', id);
-    const response = await client.patch(`/api/students/${id}/activate`);
+  activateStudent: async (studentId: number): Promise<Student> => {
+    console.log('Activating student:', studentId);
+    const response = await client.patch(`/api/students/${studentId}/activate`);
     console.log('Activate response:', response.data);
     return response.data;
   },
 
   // Deactivate student
-  deactivateStudent: async (id: number): Promise<Student> => {
-    console.log('Deactivating student:', id);
-    const response = await client.patch(`/api/students/${id}/inactive`);
+  deactivateStudent: async (studentId: number): Promise<Student> => {
+    console.log('Deactivating student:', studentId);
+    const response = await client.patch(`/api/students/${studentId}/inactive`);
     console.log('Deactivate response:', response.data);
     return response.data;
   },

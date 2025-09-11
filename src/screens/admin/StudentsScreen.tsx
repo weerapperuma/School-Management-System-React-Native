@@ -146,33 +146,6 @@ const StudentsScreen = () => {
     );
   };
 
-  // Debug function to check current state
-  const debugCurrentState = async () => {
-    try {
-      const token = await AsyncStorage.getItem('authToken');
-      const userData = await AsyncStorage.getItem('userData');
-      
-      console.log('🔍 Current Debug State:');
-      console.log('Auth Token:', token ? 'Present' : 'Missing');
-      console.log('User Data:', userData);
-      console.log('Selected Year:', selectedYear);
-      console.log('Students Count:', students.length);
-      console.log('Selected Student:', selectedStudent);
-      
-      if (students.length > 0) {
-        console.log('First Student:', students[0]);
-      }
-      
-      Alert.alert(
-        'Debug Info',
-        `Token: ${token ? 'Present' : 'Missing'}\nStudents: ${students.length}\nYear: ${selectedYear}`,
-        [{ text: 'OK' }]
-      );
-    } catch (error) {
-      console.error('Debug error:', error);
-    }
-  };
-
   // Load all students (fallback function)
   const loadAllStudents = async () => {
     setLoading(true);
@@ -254,171 +227,6 @@ const StudentsScreen = () => {
     loadStudents(selectedYear);
   }, [selectedYear]);
 
-  // Test API endpoints
-  const testAPIEndpoints = async () => {
-    try {
-      console.log('🧪 Testing API endpoints...');
-      
-      // Get auth token
-      const token = await AsyncStorage.getItem('authToken');
-      console.log('Auth token:', token ? 'Present' : 'Missing');
-      
-      if (!token) {
-        Alert.alert('Error', 'No auth token found. Please login first.');
-        return;
-      }
-
-      // Test both URLs to see which one works
-      const urls = [
-        'http://192.168.8.104:3000',
-        'http://localhost:3000'
-      ];
-      
-      let workingUrl = null;
-      
-      for (const url of urls) {
-        try {
-          console.log(`🔍 Testing connectivity to ${url}...`);
-          const healthResponse = await fetch(`${url}/health`, {
-            method: 'GET'
-          });
-          
-          if (healthResponse.ok) {
-            console.log(`✅ ${url} is working!`);
-            workingUrl = url;
-            break;
-          } else {
-            console.log(`❌ ${url} returned status: ${healthResponse.status}`);
-          }
-        } catch (error: any) {
-          console.log(`❌ ${url} failed:`, error.message);
-        }
-      }
-      
-      if (!workingUrl) {
-        Alert.alert(
-          'Connection Error',
-          'Cannot connect to backend server on any URL. Please check:\n1. Express server is running\n2. Server is on port 3000\n3. Network connection\n4. CORS configuration',
-          [{ text: 'OK' }]
-        );
-        return;
-      }
-      
-      console.log(`🎯 Using working URL: ${workingUrl}`);
-      
-      // Test with a sample student ID (you can change this)
-      const testStudentId = 1;
-      console.log(`Testing with student ID: ${testStudentId}`);
-      
-      // Test GET all students first
-      console.log('Testing GET all students endpoint...');
-      try {
-        const getAllResponse = await fetch(`${workingUrl}/api/students`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        console.log('GET all students response status:', getAllResponse.status);
-        console.log('GET all students response:', await getAllResponse.text());
-      } catch (getAllError) {
-        console.error('GET all students test error:', getAllError);
-      }
-
-      // Test GET student by birth year
-      console.log('Testing GET students by birth year endpoint...');
-      try {
-        const getByYearResponse = await fetch(`${workingUrl}/api/students/birthyear/2005`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        console.log('GET students by year response status:', getByYearResponse.status);
-        console.log('GET students by year response:', await getByYearResponse.text());
-      } catch (getByYearError) {
-        console.error('GET students by year test error:', getByYearError);
-      }
-
-      // Test GET student first
-      console.log('Testing GET student endpoint...');
-      try {
-        const getResponse = await fetch(`${workingUrl}/api/students/${testStudentId}`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        console.log('GET student response status:', getResponse.status);
-        console.log('GET student response:', await getResponse.text());
-      } catch (getError) {
-        console.error('GET student test error:', getError);
-      }
-      
-      // Test update endpoint
-      console.log('Testing UPDATE endpoint...');
-      const updateData = {
-        fullName: "Test Student Updated",
-        email: "test.updated@school.com",
-        status: "ACTIVE",
-        birthYear: 2005,
-        currentGrade: "11"
-      };
-      
-      try {
-        const updateResponse = await fetch(`${workingUrl}/api/students/${testStudentId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(updateData)
-        });
-        console.log('Update test response status:', updateResponse.status);
-        console.log('Update test response:', await updateResponse.text());
-      } catch (updateError) {
-        console.error('Update test error:', updateError);
-      }
-      
-      // Test deactivate endpoint
-      console.log('Testing DEACTIVATE endpoint...');
-      try {
-        const deactivateResponse = await fetch(`${workingUrl}/api/students/${testStudentId}/inactive`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        console.log('Deactivate test response status:', deactivateResponse.status);
-        console.log('Deactivate test response:', await deactivateResponse.text());
-      } catch (deactivateError) {
-        console.error('Deactivate test error:', deactivateError);
-      }
-      
-      // Test activate endpoint
-      console.log('Testing ACTIVATE endpoint...');
-      try {
-        const activateResponse = await fetch(`${workingUrl}/api/students/${testStudentId}/activate`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        console.log('Activate test response status:', activateResponse.status);
-        console.log('Activate test response:', await activateResponse.text());
-      } catch (activateError) {
-        console.error('Activate test error:', activateError);
-      }
-      
-    } catch (error) {
-      console.error('API test failed:', error);
-    }
-  };
 
   // Create student
   const handleCreateStudent = async () => {
@@ -507,10 +315,10 @@ const StudentsScreen = () => {
         currentGrade: formData.currentGrade.trim()
       };
       
-      console.log('Updating student with ID:', selectedStudent.id);
+      console.log('Updating student with ID:', selectedStudent.studentId);
       console.log('Update data:', updateData);
       
-      await studentService.updateStudent(selectedStudent.id, updateData);
+      await studentService.updateStudent(selectedStudent.studentId, updateData);
       setShowUpdateModal(false);
       setSelectedStudent(null);
       await loadStudents(selectedYear);
@@ -705,7 +513,7 @@ const StudentsScreen = () => {
 
             {/* Table Rows */}
             {students.map((student) => (
-              <View key={student.id} style={styles.tableRow}>
+              <View key={student.studentId} style={styles.tableRow}>
                 <Text style={styles.cell}>{student.fullName}</Text>
                 <Text style={styles.cell}>{student.email}</Text>
                 <Text style={styles.cell}>{student.currentGrade}</Text>
@@ -727,14 +535,14 @@ const StudentsScreen = () => {
                   {student.status === 'ACTIVE' ? (
                     <TouchableOpacity
                       style={[styles.actionButton, styles.deactivateButton]}
-                      onPress={() => handleDeactivateStudent(student.id)}
+                      onPress={() => handleDeactivateStudent(student.studentId)}
                     >
                       <Ionicons name="pause-circle-outline" size={16} color="#EF4444" />
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
                       style={[styles.actionButton, styles.activateButton]}
-                      onPress={() => handleActivateStudent(student.id)}
+                      onPress={() => handleActivateStudent(student.studentId)}
                     >
                       <Ionicons name="play-circle-outline" size={16} color="#10B981" />
                     </TouchableOpacity>

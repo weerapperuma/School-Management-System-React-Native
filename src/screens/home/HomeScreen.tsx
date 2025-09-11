@@ -85,7 +85,7 @@ const HomeScreen = () => {
           { title: 'Manage Teachers', icon: 'people', color: '#667eea', onPress: () => navigation.navigate('Teachers' as never) },
           { title: 'Manage Students', icon: 'school', color: '#667eea', onPress: () => navigation.navigate('Students' as never) },
           { title: 'Manage Courses', icon: 'book', color: '#667eea', onPress: () => navigation.navigate('Courses' as never) },
-          { title: 'System Settings', icon: 'settings', color: '#667eea', onPress: () => navigation.navigate('Settings' as never) },
+          { title: 'Manage Admins', icon: 'shield', color: '#667eea', onPress: () => navigation.navigate('Admins' as never) },
         ];
       case 'TEACHER':
         return [
@@ -119,9 +119,11 @@ const HomeScreen = () => {
             <Ionicons name={getRoleIcon()} size={24} color="#ffffff" />
           </View>
           <View style={styles.welcomeText}>
-            <Text style={styles.welcomeTitle}>Dashboard</Text>
+            <Text style={styles.welcomeTitle}>
+              {user?.role === 'ADMIN' && adminName ? adminName : `Welcome, ${user?.role}`}
+            </Text>
             <Text style={styles.roleText}>
-              {user?.role === 'ADMIN' && adminName ? adminName : `${user?.role} #${user?.id}`}
+              {user?.role === 'ADMIN' ? 'Administrator' : user?.role === 'TEACHER' ? 'Teacher' : 'Student'}
             </Text>
           </View>
         </View>
@@ -230,34 +232,46 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: '#ffffff',
-    padding: 20,
+    padding: 24,
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   welcomeSection: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   roleIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 15,
+    marginRight: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
   },
   welcomeText: {
     flex: 1,
   },
   welcomeTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
+    fontSize: 28,
+    fontWeight: '700',
     color: '#1f2937',
+    marginBottom: 4,
   },
   roleText: {
     fontSize: 16,
-    color: '#6b7280',
-    marginTop: 4,
+    color: '#667eea',
+    fontWeight: '500',
+    textTransform: 'capitalize',
   },
   statsContainer: {
     flexDirection: 'row',

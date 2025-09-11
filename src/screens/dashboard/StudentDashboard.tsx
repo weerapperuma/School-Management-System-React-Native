@@ -1,23 +1,74 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../redux/store';
+import { Ionicons } from '@expo/vector-icons';
 import Button from '../../components/Button';
 import { logout } from '../../redux/slices/authSlice';
+import { studentService } from '../../services/studentService';
 
 const StudentDashboard = () => {
   const user = useSelector((state: RootState) => state.auth.user);
   const dispatch = useDispatch();
+  const [studentName, setStudentName] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  // Fetch student name
+  useEffect(() => {
+    const fetchStudentData = async () => {
+      if (user?.id) {
+        try {
+          const studentData = await studentService.getStudentById(user.id);
+          if (studentData && studentData.fullName) {
+            setStudentName(studentData.fullName);
+          }
+        } catch (error) {
+          console.log('Student name not available, using fallback');
+          setStudentName('');
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        setLoading(false);
+      }
+    };
+
+    fetchStudentData();
+  }, [user?.id]);
 
   const handleLogout = () => {
-    dispatch(logout());
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Logout', style: 'destructive', onPress: () => dispatch(logout()) }
+      ]
+    );
   };
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Student Dashboard</Text>
-        <Text style={styles.subtitle}>Welcome, Student #{user?.id}</Text>
+        <View style={styles.headerContent}>
+          <View style={styles.welcomeSection}>
+            <View style={[styles.roleIcon, { backgroundColor: '#FF9800' }]}>
+              <Ionicons name="person" size={24} color="#ffffff" />
+            </View>
+            <View style={styles.welcomeText}>
+              <Text style={styles.welcomeTitle}>
+                {studentName || `Welcome, Student`}
+              </Text>
+              <Text style={styles.roleText}>Student</Text>
+            </View>
+          </View>
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={handleLogout}
+          >
+            <Ionicons name="log-out-outline" size={24} color="#ffffff" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.section}>
@@ -52,24 +103,62 @@ const StudentDashboard = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#f8fafc',
   },
   header: {
-    backgroundColor: '#FF9800',
-    padding: 20,
-    paddingTop: 50,
+    backgroundColor: '#ffffff',
+    padding: 24,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e5e7eb',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: 'white',
-    textAlign: 'center',
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  subtitle: {
+  welcomeSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  logoutButton: {
+    padding: 8,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 152, 0, 0.1)',
+    marginLeft: 16,
+  },
+  roleIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  welcomeText: {
+    flex: 1,
+  },
+  welcomeTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#1f2937',
+    marginBottom: 4,
+  },
+  roleText: {
     fontSize: 16,
-    color: 'white',
-    textAlign: 'center',
-    marginTop: 5,
+    color: '#FF9800',
+    fontWeight: '500',
+    textTransform: 'capitalize',
   },
   section: {
     padding: 20,

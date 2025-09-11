@@ -8,7 +8,7 @@ import HomeScreen from '../screens/home/HomeScreen';
 import TeachersScreen from '../screens/admin/TeachersScreen';
 import StudentsScreen from '../screens/admin/StudentsScreen';
 import CoursesScreen from '../screens/admin/CoursesScreen';
-import SettingsScreen from '../screens/admin/SettingsScreen';
+import AdminsScreen from '../screens/admin/AdminsScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -40,8 +40,8 @@ const AdminTabNavigator = () => {
             iconName = focused ? 'school' : 'school-outline';
           } else if (route.name === 'Courses') {
             iconName = focused ? 'book' : 'book-outline';
-          } else if (route.name === 'Settings') {
-            iconName = focused ? 'settings' : 'settings-outline';
+          } else if (route.name === 'Admins') {
+            iconName = focused ? 'shield' : 'shield-outline';
           } else {
             iconName = 'help-outline';
           }
@@ -78,7 +78,7 @@ const AdminTabNavigator = () => {
       <Tab.Screen 
         name="Home" 
         component={HomeScreen}
-        options={{ title: 'Dashboard' }}
+        options={{ title: 'Home' }}
       />
       <Tab.Screen 
         name="Teachers" 
@@ -96,9 +96,9 @@ const AdminTabNavigator = () => {
         options={{ title: 'Courses' }}
       />
       <Tab.Screen 
-        name="Settings" 
-        component={SettingsScreen}
-        options={{ title: 'Settings' }}
+        name="Admins" 
+        component={AdminsScreen}
+        options={{ title: 'Admins' }}
       />
     </Tab.Navigator>
   );

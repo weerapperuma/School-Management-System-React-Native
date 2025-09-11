@@ -617,45 +617,32 @@ const StudentsScreen = () => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>Students Management</Text>
-        <View style={styles.headerButtons}>
-          <TouchableOpacity 
-            style={styles.debugButton}
-            onPress={debugCurrentState}
-          >
-            <Ionicons name="information-circle-outline" size={20} color="#667eea" />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.testButton}
-            onPress={testAPIEndpoints}
-          >
-            <Ionicons name="bug-outline" size={20} color="#667eea" />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.connectionButton}
-            onPress={loadAllStudents}
-          >
-            <Ionicons name="refresh-outline" size={20} color="#667eea" />
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.addButton}
-            onPress={() => setShowCreateModal(true)}
-          >
-            <Ionicons name="add" size={24} color="#667eea" />
-          </TouchableOpacity>
+        <View style={styles.headerLeft}>
+          <View style={styles.titleContainer}>
+            <Ionicons name="school-outline" size={28} color="#667eea" />
+            <Text style={styles.title}>Students Management</Text>
+          </View>
+          <Text style={styles.subtitle}>Manage student records and information</Text>
         </View>
+        <TouchableOpacity 
+          style={styles.addButton}
+          onPress={() => setShowCreateModal(true)}
+        >
+          <Ionicons name="add" size={24} color="#ffffff" />
+        </TouchableOpacity>
       </View>
 
       {/* Year Selector */}
       <View style={styles.yearSelector}>
         <View style={styles.yearSelectorHeader}>
-          <Text style={styles.selectorLabel}>Birth Year:</Text>
-          <TouchableOpacity 
-            style={styles.loadAllButton}
-            onPress={loadAllStudents}
-          >
-            <Text style={styles.loadAllButtonText}>Load All</Text>
-          </TouchableOpacity>
+          <View style={styles.selectorLabelContainer}>
+            <Ionicons name="calendar-outline" size={18} color="#667eea" />
+            <Text style={styles.selectorLabel}>Filter by Birth Year</Text>
+          </View>
+          <View style={styles.studentCount}>
+            <Ionicons name="people-outline" size={16} color="#6b7280" />
+            <Text style={styles.studentCountText}>{students.length} students</Text>
+          </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.yearScroll}>
           {years.map((year) => (
@@ -694,11 +681,26 @@ const StudentsScreen = () => {
           <View style={styles.table}>
             {/* Table Header */}
             <View style={styles.tableHeader}>
-              <Text style={styles.headerCell}>Name</Text>
-              <Text style={styles.headerCell}>Email</Text>
-              <Text style={styles.headerCell}>Grade</Text>
-              <Text style={styles.headerCell}>Status</Text>
-              <Text style={styles.headerCell}>Actions</Text>
+              <View style={styles.headerCell}>
+                <Ionicons name="person-outline" size={16} color="#6b7280" />
+                <Text style={styles.headerCellText}>Name</Text>
+              </View>
+              <View style={styles.headerCell}>
+                <Ionicons name="mail-outline" size={16} color="#6b7280" />
+                <Text style={styles.headerCellText}>Email</Text>
+              </View>
+              <View style={styles.headerCell}>
+                <Ionicons name="school-outline" size={16} color="#6b7280" />
+                <Text style={styles.headerCellText}>Grade</Text>
+              </View>
+              <View style={styles.headerCell}>
+                <Ionicons name="checkmark-circle-outline" size={16} color="#6b7280" />
+                <Text style={styles.headerCellText}>Status</Text>
+              </View>
+              <View style={styles.headerCell}>
+                <Ionicons name="settings-outline" size={16} color="#6b7280" />
+                <Text style={styles.headerCellText}>Actions</Text>
+              </View>
             </View>
 
             {/* Table Rows */}
@@ -717,24 +719,24 @@ const StudentsScreen = () => {
                 </View>
                 <View style={styles.actionsCell}>
                   <TouchableOpacity
-                    style={styles.actionButton}
+                    style={[styles.actionButton, styles.editButton]}
                     onPress={() => openUpdateModal(student)}
                   >
                     <Ionicons name="create-outline" size={16} color="#667eea" />
                   </TouchableOpacity>
                   {student.status === 'ACTIVE' ? (
                     <TouchableOpacity
-                      style={styles.actionButton}
+                      style={[styles.actionButton, styles.deactivateButton]}
                       onPress={() => handleDeactivateStudent(student.id)}
                     >
-                      <Ionicons name="pause-outline" size={16} color="#EF4444" />
+                      <Ionicons name="pause-circle-outline" size={16} color="#EF4444" />
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
-                      style={styles.actionButton}
+                      style={[styles.actionButton, styles.activateButton]}
                       onPress={() => handleActivateStudent(student.id)}
                     >
-                      <Ionicons name="play-outline" size={16} color="#10B981" />
+                      <Ionicons name="play-circle-outline" size={16} color="#10B981" />
                     </TouchableOpacity>
                   )}
                 </View>
@@ -743,8 +745,18 @@ const StudentsScreen = () => {
 
             {students.length === 0 && (
               <View style={styles.emptyState}>
-                <Ionicons name="school-outline" size={48} color="#9CA3AF" />
-                <Text style={styles.emptyText}>No students found for {selectedYear}</Text>
+                <View style={styles.emptyIconContainer}>
+                  <Ionicons name="people-outline" size={48} color="#9CA3AF" />
+                </View>
+                <Text style={styles.emptyTitle}>No Students Found</Text>
+                <Text style={styles.emptyText}>No students found for birth year {selectedYear}</Text>
+                <TouchableOpacity 
+                  style={styles.emptyActionButton}
+                  onPress={() => setShowCreateModal(true)}
+                >
+                  <Ionicons name="person-add-outline" size={20} color="#667eea" />
+                  <Text style={styles.emptyActionText}>Add First Student</Text>
+                </TouchableOpacity>
               </View>
             )}
           </View>
@@ -976,47 +988,43 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderBottomWidth: 1,
     borderBottomColor: '#e5e7eb',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  headerLeft: {
+    flex: 1,
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#1f2937',
+    marginLeft: 8,
   },
-  headerButtons: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  debugButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#f3f4f6',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  testButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#f3f4f6',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  connectionButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#f3f4f6',
-    justifyContent: 'center',
-    alignItems: 'center',
+  subtitle: {
+    fontSize: 14,
+    color: '#6b7280',
+    marginLeft: 36,
   },
   addButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#f3f4f6',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#667eea',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   yearSelector: {
     backgroundColor: '#ffffff',
@@ -1030,21 +1038,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  selectorLabelContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   selectorLabel: {
     fontSize: 16,
     fontWeight: '600',
     color: '#1f2937',
+    marginLeft: 6,
   },
-  loadAllButton: {
-    backgroundColor: '#667eea',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+  studentCount: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  loadAllButtonText: {
-    color: '#ffffff',
+  studentCountText: {
     fontSize: 12,
-    fontWeight: '600',
+    color: '#6b7280',
+    marginLeft: 4,
+    fontWeight: '500',
   },
   yearScroll: {
     flexDirection: 'row',
@@ -1105,10 +1121,15 @@ const styles = StyleSheet.create({
   },
   headerCell: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCellText: {
     fontSize: 14,
     fontWeight: '600',
     color: '#374151',
-    textAlign: 'center',
+    marginLeft: 4,
   },
   tableRow: {
     flexDirection: 'row',
@@ -1146,18 +1167,64 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     padding: 8,
-    borderRadius: 6,
-    backgroundColor: '#f3f4f6',
+    borderRadius: 8,
+    marginHorizontal: 2,
+  },
+  editButton: {
+    backgroundColor: '#f0f9ff',
+    borderWidth: 1,
+    borderColor: '#e0f2fe',
+  },
+  activateButton: {
+    backgroundColor: '#f0fdf4',
+    borderWidth: 1,
+    borderColor: '#dcfce7',
+  },
+  deactivateButton: {
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fecaca',
   },
   emptyState: {
     padding: 40,
     alignItems: 'center',
   },
+  emptyIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#f3f4f6',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1f2937',
+    marginBottom: 8,
+  },
   emptyText: {
-    marginTop: 10,
-    fontSize: 16,
+    fontSize: 14,
     color: '#6b7280',
     textAlign: 'center',
+    marginBottom: 20,
+  },
+  emptyActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 25,
+    backgroundColor: '#f0f9ff',
+    borderWidth: 1,
+    borderColor: '#e0f2fe',
+  },
+  emptyActionText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#667eea',
+    marginLeft: 6,
   },
   modalContainer: {
     flex: 1,

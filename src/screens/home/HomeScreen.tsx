@@ -116,9 +116,9 @@ const HomeScreen = () => {
             </View>
           </View>
         </Card>
-      </View>
+  </View>
     </ScrollView>
-  );
+);
 };
 
 const styles = StyleSheet.create({

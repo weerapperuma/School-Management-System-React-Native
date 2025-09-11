@@ -1,12 +1,54 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import Card from '../../components/Card';
+import client from '../../api/client';
 
 const HomeScreen = () => {
   const user = useSelector((state: RootState) => state.auth.user);
+  const navigation = useNavigation();
+  const [totalStudents, setTotalStudents] = useState(0);
+  const [adminName, setAdminName] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  // Fetch actual student count and admin name
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch total students count
+        const studentsResponse = await client.get('/api/students');
+        if (studentsResponse.data && Array.isArray(studentsResponse.data)) {
+          setTotalStudents(studentsResponse.data.length);
+        }
+
+        // Fetch admin name if user is admin
+        if (user?.role === 'ADMIN' && user?.id) {
+          try {
+            const adminResponse = await client.get(`/api/admins/${user.id}`);
+            if (adminResponse.data && adminResponse.data.fullName) {
+              setAdminName(adminResponse.data.fullName);
+            }
+          } catch (adminError) {
+            console.log('Admin name not available, using fallback');
+            // Fallback to a generic admin name or keep empty
+            setAdminName('');
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching dashboard data:', error);
+        // Fallback to default values
+        setTotalStudents(0);
+        setAdminName('');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [user?.id, user?.role]);
 
   const getRoleColor = () => {
     switch (user?.role) {
@@ -30,24 +72,24 @@ const HomeScreen = () => {
     switch (user?.role) {
       case 'ADMIN':
         return [
-          { title: 'Manage Teachers', icon: 'people', color: '#667eea' },
-          { title: 'Manage Students', icon: 'school', color: '#667eea' },
-          { title: 'View Reports', icon: 'bar-chart', color: '#667eea' },
-          { title: 'System Settings', icon: 'settings', color: '#667eea' },
+          { title: 'Manage Teachers', icon: 'people', color: '#667eea', onPress: () => navigation.navigate('Teachers' as never) },
+          { title: 'Manage Students', icon: 'school', color: '#667eea', onPress: () => navigation.navigate('Students' as never) },
+          { title: 'Manage Courses', icon: 'book', color: '#667eea', onPress: () => navigation.navigate('Courses' as never) },
+          { title: 'System Settings', icon: 'settings', color: '#667eea', onPress: () => navigation.navigate('Settings' as never) },
         ];
       case 'TEACHER':
         return [
-          { title: 'My Students', icon: 'people', color: '#4CAF50' },
-          { title: 'My Courses', icon: 'book', color: '#4CAF50' },
-          { title: 'Grade Students', icon: 'checkmark-circle', color: '#4CAF50' },
-          { title: 'Attendance', icon: 'calendar', color: '#4CAF50' },
+          { title: 'My Students', icon: 'people', color: '#4CAF50', onPress: () => {} },
+          { title: 'My Courses', icon: 'book', color: '#4CAF50', onPress: () => {} },
+          { title: 'Grade Students', icon: 'checkmark-circle', color: '#4CAF50', onPress: () => {} },
+          { title: 'Attendance', icon: 'calendar', color: '#4CAF50', onPress: () => {} },
         ];
       case 'STUDENT':
         return [
-          { title: 'My Courses', icon: 'book', color: '#FF9800' },
-          { title: 'My Grades', icon: 'bar-chart', color: '#FF9800' },
-          { title: 'Assignments', icon: 'document-text', color: '#FF9800' },
-          { title: 'Schedule', icon: 'calendar', color: '#FF9800' },
+          { title: 'My Courses', icon: 'book', color: '#FF9800', onPress: () => {} },
+          { title: 'My Grades', icon: 'bar-chart', color: '#FF9800', onPress: () => {} },
+          { title: 'Assignments', icon: 'document-text', color: '#FF9800', onPress: () => {} },
+          { title: 'Schedule', icon: 'calendar', color: '#FF9800', onPress: () => {} },
         ];
       default:
         return [];
@@ -64,8 +106,10 @@ const HomeScreen = () => {
             <Ionicons name={getRoleIcon()} size={24} color="#ffffff" />
           </View>
           <View style={styles.welcomeText}>
-            <Text style={styles.welcomeTitle}>Welcome back!</Text>
-            <Text style={styles.roleText}>{user?.role} #{user?.id}</Text>
+            <Text style={styles.welcomeTitle}>Dashboard</Text>
+            <Text style={styles.roleText}>
+              {user?.role === 'ADMIN' && adminName ? adminName : `${user?.role} #${user?.id}`}
+            </Text>
           </View>
         </View>
       </View>
@@ -73,7 +117,7 @@ const HomeScreen = () => {
       <View style={styles.statsContainer}>
         <View style={styles.statCard}>
           <Text style={[styles.statNumber, { color: getRoleColor() }]}>
-            {user?.role === 'ADMIN' ? '1,247' : user?.role === 'TEACHER' ? '45' : '5'}
+            {loading ? '...' : (user?.role === 'ADMIN' ? totalStudents : user?.role === 'TEACHER' ? '45' : '5')}
           </Text>
           <Text style={styles.statLabel}>
             {user?.role === 'ADMIN' ? 'Total Students' : user?.role === 'TEACHER' ? 'My Students' : 'My Courses'}
@@ -93,7 +137,11 @@ const HomeScreen = () => {
         <Text style={styles.sectionTitle}>Quick Actions</Text>
         <View style={styles.actionsGrid}>
           {quickActions.map((action, index) => (
-            <TouchableOpacity key={index} style={styles.actionCard}>
+            <TouchableOpacity 
+              key={index} 
+              style={styles.actionCard}
+              onPress={action.onPress || (() => {})}
+            >
               <View style={[styles.actionIcon, { backgroundColor: action.color }]}>
                 <Ionicons name={action.icon as any} size={24} color="#ffffff" />
               </View>

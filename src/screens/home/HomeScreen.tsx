@@ -44,6 +44,7 @@ const HomeScreen = () => {
             setAdminName('');
           }
         }
+
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
         // Fallback to default values
@@ -87,10 +88,13 @@ const HomeScreen = () => {
         ];
       case 'TEACHER':
         return [
-          { title: 'My Students', icon: 'people', color: '#4CAF50', onPress: () => {} },
-          { title: 'My Courses', icon: 'book', color: '#4CAF50', onPress: () => {} },
-          { title: 'Grade Students', icon: 'checkmark-circle', color: '#4CAF50', onPress: () => {} },
-          { title: 'Attendance', icon: 'calendar', color: '#4CAF50', onPress: () => {} },
+          { title: 'Students', icon: 'people', color: '#4CAF50', onPress: () => navigation.navigate('Students' as never) },
+          { title: 'My Courses', icon: 'book', color: '#4CAF50', onPress: () => navigation.navigate('Courses' as never) },
+          { title: 'Grades', icon: 'bar-chart', color: '#4CAF50', onPress: () => navigation.navigate('Grades' as never) },
+          { title: 'Settings', icon: 'settings', color: '#4CAF50', onPress: () => {
+            // Navigate to Settings screen (modal or push navigation)
+            navigation.navigate('Settings' as never);
+          } },
         ];
       case 'STUDENT':
         return [
@@ -125,10 +129,10 @@ const HomeScreen = () => {
       <View style={styles.statsContainer}>
         <View style={styles.statCard}>
           <Text style={[styles.statNumber, { color: getRoleColor() }]}>
-            {loading ? '...' : (user?.role === 'ADMIN' ? totalStudents : user?.role === 'TEACHER' ? '45' : '5')}
+            {loading ? '...' : (user?.role === 'ADMIN' ? totalStudents : user?.role === 'TEACHER' ? totalStudents : '5')}
           </Text>
           <Text style={styles.statLabel}>
-            {user?.role === 'ADMIN' ? 'Total Students' : user?.role === 'TEACHER' ? 'My Students' : 'My Courses'}
+            {user?.role === 'ADMIN' ? 'Total Students' : user?.role === 'TEACHER' ? 'Students' : 'My Courses'}
           </Text>
         </View>
         <View style={styles.statCard}>

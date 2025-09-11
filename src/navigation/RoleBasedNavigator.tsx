@@ -2,7 +2,7 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
 import AdminTabNavigator from './AdminTabNavigator';
-import TeacherTabNavigator from './TeacherTabNavigator';
+import TeacherStackNavigator from './TeacherStackNavigator';
 import StudentTabNavigator from './StudentTabNavigator';
 
 const RoleBasedNavigator = () => {
@@ -13,7 +13,7 @@ const RoleBasedNavigator = () => {
       case 'ADMIN':
         return <AdminTabNavigator />;
       case 'TEACHER':
-        return <TeacherTabNavigator />;
+        return <TeacherStackNavigator />;
       case 'STUDENT':
         return <StudentTabNavigator />;
       default:

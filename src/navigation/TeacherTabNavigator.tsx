@@ -5,8 +5,8 @@ import { TouchableOpacity, Alert } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { logout } from '../redux/slices/authSlice';
 import HomeScreen from '../screens/home/HomeScreen';
-import StudentsScreen from '../screens/teacher/StudentsScreen';
-import CoursesScreen from '../screens/courses/CoursesScreen';
+import StudentsScreen from '../screens/admin/StudentsScreen';
+import CoursesScreen from '../screens/admin/CoursesScreen';
 import GradesScreen from '../screens/teacher/GradesScreen';
 
 const Tab = createBottomTabNavigator();
@@ -80,7 +80,7 @@ const TeacherTabNavigator = () => {
       <Tab.Screen 
         name="Students" 
         component={StudentsScreen}
-        options={{ title: 'My Students' }}
+        options={{ title: 'Students' }}
       />
       <Tab.Screen 
         name="Courses" 

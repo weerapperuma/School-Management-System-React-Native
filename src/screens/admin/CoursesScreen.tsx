@@ -13,12 +13,15 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 import Card from '../../components/Card';
 import Button from '../../components/Button';
 import { courseService, Course, CreateCourseRequest, UpdateCourseRequest } from '../../services/courseService';
 import { teacherService } from '../../services/teacherService';
 
 const CoursesScreen = () => {
+  const user = useSelector((state: RootState) => state.auth.user);
   const [courses, setCourses] = useState<Course[]>([]);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [teachers, setTeachers] = useState<any[]>([]);
@@ -31,7 +34,7 @@ const CoursesScreen = () => {
   const [formData, setFormData] = useState<CreateCourseRequest>({
     courseName: '',
     status: 'AVAILABLE',
-    teacherId: 1 // Default teacher ID
+    teacherId: user?.role === 'TEACHER' ? (user?.id || 1) : 1 // Use logged-in teacher's ID or default to 1
   });
 
   // Available status options
@@ -283,7 +286,7 @@ const CoursesScreen = () => {
     setFormData({
       courseName: '',
       status: 'AVAILABLE',
-      teacherId: 1
+      teacherId: user?.role === 'TEACHER' ? (user?.id || 1) : 1
     });
   };
 
@@ -294,7 +297,7 @@ const CoursesScreen = () => {
     setFormData({
       courseName: '',
       status: 'AVAILABLE',
-      teacherId: 1
+      teacherId: user?.role === 'TEACHER' ? (user?.id || 1) : 1
     });
   };
 
@@ -315,9 +318,13 @@ const CoursesScreen = () => {
         <View style={styles.headerLeft}>
           <View style={styles.titleContainer}>
             <Ionicons name="book-outline" size={28} color="#667eea" />
-            <Text style={styles.title}>Courses Management</Text>
+            <Text style={styles.title}>
+              {user?.role === 'TEACHER' ? 'My Courses' : 'Courses Management'}
+            </Text>
           </View>
-          <Text style={styles.subtitle}>Manage course records and information</Text>
+          <Text style={styles.subtitle}>
+            {user?.role === 'TEACHER' ? 'Manage your course records' : 'Manage course records and information'}
+          </Text>
         </View>
         <TouchableOpacity 
           style={styles.addButton}
@@ -506,28 +513,30 @@ const CoursesScreen = () => {
               />
             </View>
             
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Teacher</Text>
-              <View style={styles.teacherSelector}>
-                {teachers.map((teacher) => (
-                  <TouchableOpacity
-                    key={teacher.teacherId}
-                    style={[
-                      styles.teacherOption,
-                      formData.teacherId === teacher.teacherId && styles.selectedTeacherOption
-                    ]}
-                    onPress={() => setFormData({...formData, teacherId: teacher.teacherId})}
-                  >
-                    <Text style={[
-                      styles.teacherOptionText,
-                      formData.teacherId === teacher.teacherId && styles.selectedTeacherOptionText
-                    ]}>
-                      {teacher.fullName} ({teacher.subjectTeach})
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+            {user?.role === 'ADMIN' && (
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Teacher</Text>
+                <View style={styles.teacherSelector}>
+                  {teachers.map((teacher) => (
+                    <TouchableOpacity
+                      key={teacher.teacherId}
+                      style={[
+                        styles.teacherOption,
+                        formData.teacherId === teacher.teacherId && styles.selectedTeacherOption
+                      ]}
+                      onPress={() => setFormData({...formData, teacherId: teacher.teacherId})}
+                    >
+                      <Text style={[
+                        styles.teacherOptionText,
+                        formData.teacherId === teacher.teacherId && styles.selectedTeacherOptionText
+                      ]}>
+                        {teacher.fullName} ({teacher.subjectTeach})
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
-            </View>
+            )}
             
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Status</Text>
@@ -595,28 +604,30 @@ const CoursesScreen = () => {
               />
             </View>
             
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Teacher</Text>
-              <View style={styles.teacherSelector}>
-                {teachers.map((teacher) => (
-                  <TouchableOpacity
-                    key={teacher.teacherId}
-                    style={[
-                      styles.teacherOption,
-                      formData.teacherId === teacher.teacherId && styles.selectedTeacherOption
-                    ]}
-                    onPress={() => setFormData({...formData, teacherId: teacher.teacherId})}
-                  >
-                    <Text style={[
-                      styles.teacherOptionText,
-                      formData.teacherId === teacher.teacherId && styles.selectedTeacherOptionText
-                    ]}>
-                      {teacher.fullName} ({teacher.subjectTeach})
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+            {user?.role === 'ADMIN' && (
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Teacher</Text>
+                <View style={styles.teacherSelector}>
+                  {teachers.map((teacher) => (
+                    <TouchableOpacity
+                      key={teacher.teacherId}
+                      style={[
+                        styles.teacherOption,
+                        formData.teacherId === teacher.teacherId && styles.selectedTeacherOption
+                      ]}
+                      onPress={() => setFormData({...formData, teacherId: teacher.teacherId})}
+                    >
+                      <Text style={[
+                        styles.teacherOptionText,
+                        formData.teacherId === teacher.teacherId && styles.selectedTeacherOptionText
+                      ]}>
+                        {teacher.fullName} ({teacher.subjectTeach})
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
-            </View>
+            )}
             
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Status</Text>

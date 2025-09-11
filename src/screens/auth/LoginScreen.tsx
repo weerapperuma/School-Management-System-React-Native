@@ -25,6 +25,59 @@ const LoginScreen = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
+  // Test backend connection
+  const testBackendConnection = async () => {
+    try {
+      console.log('🧪 Testing backend connection...');
+      
+      // Test both URLs
+      const urls = [
+        'http://192.168.8.104:3000',
+        'http://localhost:3000'
+      ];
+      
+      let workingUrl = null;
+      
+      for (const url of urls) {
+        try {
+          console.log(`🔍 Testing ${url}/health...`);
+          const response = await fetch(`${url}/health`, {
+            method: 'GET',
+            timeout: 5000
+          });
+          
+          if (response.ok) {
+            const data = await response.text();
+            console.log(`✅ ${url} is working! Response:`, data);
+            workingUrl = url;
+            break;
+          } else {
+            console.log(`❌ ${url} returned status: ${response.status}`);
+          }
+        } catch (error: any) {
+          console.log(`❌ ${url} failed:`, error.message);
+        }
+      }
+      
+      if (workingUrl) {
+        Alert.alert(
+          'Connection Test',
+          `✅ Backend is reachable at:\n${workingUrl}\n\nCurrent app is using:\n${client.defaults.baseURL}`,
+          [{ text: 'OK' }]
+        );
+      } else {
+        Alert.alert(
+          'Connection Test Failed',
+          '❌ Cannot connect to backend on any URL.\n\nPlease check:\n1. Express server is running\n2. Server is on port 3000\n3. CORS is configured\n4. Network connection',
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (error: any) {
+      console.error('Connection test error:', error);
+      Alert.alert('Test Error', error.message || 'Failed to test connection');
+    }
+  };
+
   const handleLogin = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields');
@@ -33,25 +86,63 @@ const LoginScreen = () => {
 
     setLoading(true);
     try {
+      console.log('🔄 Attempting login...');
+      console.log('📧 Email:', email);
+      console.log('🔗 API Endpoint:', API.LOGIN);
+      console.log('🌐 Base URL:', client.defaults.baseURL);
+      
       const response = await client.post(API.LOGIN, {
         email,
         password,
       });
 
+      console.log('✅ Login response:', response.data);
+      console.log('📊 Response status:', response.status);
+
       if (response.data && response.data.token) {
         const { id, role, token } = response.data;
+        console.log('🎯 Login successful:', { id, role, token: token ? 'Present' : 'Missing' });
+        
         dispatch(loginSuccess({ 
           user: { id, role }, 
           token 
         }));
+        
+        Alert.alert('Success', 'Login successful!');
       } else {
+        console.error('❌ Invalid response structure:', response.data);
         Alert.alert('Error', 'Invalid response from server');
       }
     } catch (error: any) {
-      console.error('Login error:', error);
+      console.error('❌ Login error:', error);
+      console.error('❌ Error response:', error.response?.data);
+      console.error('❌ Error status:', error.response?.status);
+      console.error('❌ Error config:', error.config);
+      
+      let errorMessage = 'Login failed. Please try again.';
+      
+      if (error.response?.status === 401) {
+        errorMessage = 'Invalid email or password';
+      } else if (error.response?.status === 404) {
+        errorMessage = 'Login endpoint not found. Check backend configuration.';
+      } else if (error.response?.status === 500) {
+        errorMessage = 'Server error. Please try again later.';
+      } else if (error.code === 'NETWORK_ERROR' || error.message.includes('Network Error')) {
+        errorMessage = 'Cannot connect to server. Check your connection and backend status.';
+      } else if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      }
+      
       Alert.alert(
         'Login Failed', 
-        error.response?.data?.message || 'Invalid email or password'
+        errorMessage,
+        [
+          { text: 'OK' },
+          { 
+            text: 'Test Connection', 
+            onPress: () => testBackendConnection()
+          }
+        ]
       );
     } finally {
       setLoading(false);
@@ -111,6 +202,16 @@ const LoginScreen = () => {
                 loading={loading}
                 disabled={loading}
               />
+            </View>
+
+            {/* Test Connection Button */}
+            <View style={styles.testButtonContainer}>
+              <TouchableOpacity 
+                style={styles.testButton}
+                onPress={testBackendConnection}
+              >
+                <Text style={styles.testButtonText}>Test Backend Connection</Text>
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -203,6 +304,23 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     marginTop: 10,
+  },
+  testButtonContainer: {
+    marginTop: 15,
+    alignItems: 'center',
+  },
+  testButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(102, 126, 234, 0.3)',
+  },
+  testButtonText: {
+    fontSize: 14,
+    color: '#667eea',
+    fontWeight: '500',
   },
   footer: {
     alignItems: 'center',

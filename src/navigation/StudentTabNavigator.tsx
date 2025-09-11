@@ -5,8 +5,9 @@ import { TouchableOpacity, Alert } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { logout } from '../redux/slices/authSlice';
 import HomeScreen from '../screens/home/HomeScreen';
-import CoursesScreen from '../screens/courses/CoursesScreen';
+import StudentCoursesScreen from '../screens/student/StudentCoursesScreen';
 import GradesScreen from '../screens/student/GradesScreen';
+import StudentSettingsScreen from '../screens/student/StudentSettingsScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -36,6 +37,8 @@ const StudentTabNavigator = () => {
             iconName = focused ? 'book' : 'book-outline';
           } else if (route.name === 'Grades') {
             iconName = focused ? 'bar-chart' : 'bar-chart-outline';
+          } else if (route.name === 'Settings') {
+            iconName = focused ? 'settings' : 'settings-outline';
           } else {
             iconName = 'help-outline';
           }
@@ -76,13 +79,18 @@ const StudentTabNavigator = () => {
       />
       <Tab.Screen 
         name="Courses" 
-        component={CoursesScreen}
+        component={StudentCoursesScreen}
         options={{ title: 'My Courses' }}
       />
       <Tab.Screen 
         name="Grades" 
         component={GradesScreen}
         options={{ title: 'My Grades' }}
+      />
+      <Tab.Screen 
+        name="Settings" 
+        component={StudentSettingsScreen}
+        options={{ title: 'Settings' }}
       />
     </Tab.Navigator>
   );
